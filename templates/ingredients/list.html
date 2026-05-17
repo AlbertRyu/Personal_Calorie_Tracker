@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Ingredients{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h2>Ingredients</h2>
+    <p><a href="{{ url_for('ingredients.new_ingredient') }}">Add ingredient</a></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Brand</th>
+          <th>kcal</th>
+          <th>Protein</th>
+          <th>Carbs</th>
+          <th>Fat</th>
+          <th>Salt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ingredient in ingredients %}
+          <tr>
+            <td>{{ ingredient.name }}</td>
+            <td>{{ ingredient.brand or "-" }}</td>
+            <td>{{ ingredient.energy_kcal_per_100g }}</td>
+            <td>{{ ingredient.protein_per_100g }}</td>
+            <td>{{ ingredient.carbs_per_100g }}</td>
+            <td>{{ ingredient.fat_per_100g }}</td>
+            <td>{{ ingredient.salt_per_100g }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7">No ingredients yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

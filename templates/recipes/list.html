@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Recipes{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h2>Recipes</h2>
+    <p><a href="{{ url_for('recipes.new_recipe') }}">Add recipe</a></p>
+    <div class="grid two">
+      {% for card in recipe_cards %}
+        <section class="card">
+          <h3>{{ card.recipe.name }}</h3>
+          <p class="muted">{{ card.recipe.category }}{% if card.recipe.notes %} · {{ card.recipe.notes }}{% endif %}</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Ingredient</th>
+                <th>Grams</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in card.recipe.items %}
+                <tr>
+                  <td>{{ item.ingredient.name }}</td>
+                  <td>{{ item.grams }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% set nutrition = card.nutrition %}
+          {% include "_nutrition_totals.html" %}
+        </section>
+      {% else %}
+        <div class="card">No recipes yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Calorie Tracker{% endblock %}</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4efe7;
+        --card: #fffaf2;
+        --ink: #2c241c;
+        --accent: #a34d2d;
+        --accent-soft: #f2d7c9;
+        --border: #dfcdbf;
+        --muted: #6f6257;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background: linear-gradient(180deg, #f9f3ea 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+      header, main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+      nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+      nav a {
+        text-decoration: none;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        border-radius: 999px;
+      }
+      .grid { display: grid; gap: 20px; }
+      .grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 8px 24px rgba(80, 48, 28, 0.06);
+      }
+      h1, h2, h3 { margin-top: 0; }
+      .flash {
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+        background: var(--accent-soft);
+        border: 1px solid #e8b9a2;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+      }
+      th, td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      form { display: grid; gap: 12px; }
+      .form-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+      label { display: grid; gap: 6px; font-size: 0.95rem; }
+      input, select, textarea, button {
+        font: inherit;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: white;
+      }
+      button {
+        width: fit-content;
+        background: var(--accent);
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      .muted { color: var(--muted); }
+      .totals {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 10px;
+      }
+      .totals div {
+        background: rgba(163, 77, 45, 0.06);
+        border-radius: 12px;
+        padding: 10px;
+      }
+      .inline-form { display: inline; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Personal Calorie Tracker</h1>
+      <p class="muted">Minimal single-user tracker for ingredients, fixed recipes, and daily intake.</p>
+      <nav>
+        <a href="{{ url_for('daily_entries.list_entries') }}">Daily Log</a>
+        <a href="{{ url_for('ingredients.list_ingredients') }}">Ingredients</a>
+        <a href="{{ url_for('recipes.list_recipes') }}">Recipes</a>
+      </nav>
+    </header>
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Daily Log{% endblock %}
+
+{% block content %}
+  <div class="grid two">
+    <section class="card">
+      <h2>Log Intake</h2>
+      <form method="get" action="{{ url_for('daily_entries.list_entries') }}">
+        <label>Date <input type="date" name="date" value="{{ selected_date }}"></label>
+        <button type="submit">Load date</button>
+      </form>
+      {% if recipes %}
+        <form method="post" action="{{ url_for('daily_entries.create_entry') }}">
+          <input type="hidden" name="entry_date" value="{{ selected_date }}">
+          <div class="form-grid">
+            <label>Meal type
+              <select name="meal_type">
+                {% for meal_type in meal_types %}
+                  <option value="{{ meal_type }}">{{ meal_type }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Recipe
+              <select name="recipe_id">
+                {% for recipe in recipes %}
+                  <option value="{{ recipe.id }}">{{ recipe.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Servings <input name="servings" type="number" step="0.25" min="0.25" value="1"></label>
+          </div>
+          <label>Notes <textarea name="notes" rows="2"></textarea></label>
+          <button type="submit">Add daily entry</button>
+        </form>
+      {% else %}
+        <p>Create a recipe first before logging intake.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>{{ selected_date }} totals</h2>
+      {% set nutrition = grand_total %}
+      {% include "_nutrition_totals.html" %}
+    </section>
+  </div>
+
+  {% for meal_group in meal_groups %}
+    <section class="card">
+      <h2>{{ meal_group.meal_type }}</h2>
+      {% if meal_group.entries %}
+        <table>
+          <thead>
+            <tr>
+              <th>Recipe</th>
+              <th>Servings</th>
+              <th>kcal</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in meal_group.entries %}
+              <tr>
+                <td>{{ row.entry.recipe.name }}</td>
+                <td>{{ row.entry.servings }}</td>
+                <td>{{ row.entry_total.energy_kcal }}</td>
+                <td>{{ row.entry.notes or "-" }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('daily_entries.delete_entry', entry_id=row.entry.id) }}" class="inline-form">
+                    <button type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% set nutrition = meal_group.total %}
+        {% include "_nutrition_totals.html" %}
+      {% else %}
+        <p>No entries for this meal.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+{% endblock %}
